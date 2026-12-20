@@ -1,13 +1,11 @@
 # defer-artifacts
 
-With artifacts on, every Claude Code session starts about 8k tokens heavier: 7 artifact tool schemas load upfront, plus the artifacts server's instructions. This mod brings that down to about 1k.
+With artifacts on, every Claude Code session starts about 7k tokens heavier: about 6k for 7 artifact tool schemas loaded upfront, and about 1k for the artifacts server's instructions. This mod brings that down to about 1k.
 
 It does two things:
 
 - Moves the artifact tools behind ToolSearch, so Claude loads them only when it needs them.
 - Replaces the server's long instructions with a short version that publishes only when you ask.
-
-Measured with `/context` on v2.1.353: 27.6k tokens at session start without the mod, 21.5k with it.
 
 ## Claude publishes less on its own
 
