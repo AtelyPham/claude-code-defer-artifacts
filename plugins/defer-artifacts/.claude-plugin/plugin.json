@@ -1,0 +1,1 @@
+{ "name": "defer-artifacts", "version": "0.1.0", "description": "Defer the claude-artifacts MCP tools behind ToolSearch and trim its server instructions" }
