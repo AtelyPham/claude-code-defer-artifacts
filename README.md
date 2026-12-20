@@ -45,11 +45,7 @@ Artifacts must be on: `enableArtifact` not set to false in `~/.claude/settings.j
 
 ## Options
 
-`trimInstructions` (default on): replace the server instructions with the short version. Turn it off in `/config`, or in `~/.claude/settings.json`:
-
-```json
-{ "pluginConfigs": { "defer-artifacts": { "options": { "trimInstructions": false } } } }
-```
+`trimInstructions` (default on): replace the server instructions with the short version. Set it on the install screen, or turn it off later in `/config`.
 
 The tools stay deferred either way.
 
