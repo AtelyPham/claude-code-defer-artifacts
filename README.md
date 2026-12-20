@@ -7,6 +7,8 @@ It does two things:
 - Moves the artifact tools behind ToolSearch, so Claude loads them only when it needs them.
 - Replaces the server's long instructions with a short version that publishes only when you ask.
 
+It works wherever Claude Code runs: the terminal, the desktop app and the IDE extensions. It does not apply to claude.ai chat or the Claude mobile app, which do not load Claude Code plugins.
+
 ## Claude publishes less on its own
 
 The stock instructions tell Claude to publish an artifact without being asked, "even when the request is phrased as a question". With this mod, Claude publishes when you ask for an artifact or a page to view or share. Otherwise it answers in the chat or writes a file.
