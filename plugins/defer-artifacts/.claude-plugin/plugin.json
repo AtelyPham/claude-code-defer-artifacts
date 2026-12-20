@@ -1,1 +1,17 @@
-{ "name": "defer-artifacts", "version": "0.1.0", "description": "Defer the claude-artifacts MCP tools behind ToolSearch and trim its server instructions" }
+{
+  "name": "defer-artifacts",
+  "version": "0.1.0",
+  "description": "Defer the claude-artifacts MCP tools behind ToolSearch and trim its server instructions",
+  "author": { "name": "Trung-Tin Pham" },
+  "license": "MIT",
+  "repository": "https://github.com/AtelyPham/claude-code-defer-artifacts",
+  "userConfig": {
+    "trimInstructions": {
+      "type": "boolean",
+      "title": "Trim artifacts instructions",
+      "description": "Replace the claude-artifacts server instructions with a short version that publishes only when asked. Off: the server's full instructions, which also tell Claude to publish without being asked.",
+      "required": false,
+      "default": true
+    }
+  }
+}

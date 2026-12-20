@@ -10,11 +10,12 @@ const SHORT = [
   'Call delete_artifact only when the user asks to delete one they own.',
 ].join('\n');
 
-export const register: Register = (on) => {
+export const register: Register = (on, options) => {
   on('tool.describe', async ($, e, next) => {
     const result = await next(e);
     return e.tool.startsWith(PREFIX) ? { ...result, isDeferred: true } : result;
   });
+  if (options.trimInstructions === false) return;
   on('prompt.attachment', { type: 'mcp_instructions_delta' }, async ($, e, next) => {
     const result = await next(e);
     if (!result.text) return result;

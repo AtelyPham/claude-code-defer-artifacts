@@ -1,0 +1,11 @@
+{
+  "name": "claude-code-defer-artifacts",
+  "owner": { "name": "Trung-Tin Pham" },
+  "plugins": [
+    {
+      "name": "defer-artifacts",
+      "source": "./plugins/defer-artifacts",
+      "description": "Defer the claude-artifacts MCP tools behind ToolSearch and trim its server instructions"
+    }
+  ]
+}
