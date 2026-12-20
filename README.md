@@ -1,31 +1,21 @@
 # defer-artifacts
 
-A Claude Code mod that cuts what the artifacts feature costs at session start.
+With artifacts on, every Claude Code session starts about 8k tokens heavier: 7 artifact tool schemas load upfront, plus the artifacts server's instructions. This mod brings that down to about 1k.
 
-Artifacts come from a bundled MCP server, `claude-artifacts`. With artifacts on, a session starts at 27.2k tokens instead of 19.4k (measured with `/context` in interactive sessions on v2.1.353):
+It does two things:
 
-- 6.2k for 7 tool schemas loaded upfront (guide, publish_version, publish_files, edit_version, read_artifact, get_artifact, list_artifacts). The other 35 tools are already deferred.
-- About 1k for the server instructions. They also tell Claude to publish without being asked, "even when the request is phrased as a question".
+- Moves the artifact tools behind ToolSearch, so Claude loads them only when it needs them.
+- Replaces the server's long instructions with a short version that publishes only when you ask.
 
-`ENABLE_TOOL_SEARCH=true` and `CLAUDE_CODE_SPARE_DEFER_ALL_MCP=1` change neither.
+Measured with `/context` on v2.1.353: 27.6k tokens at session start without the mod, 21.5k with it.
 
-## What it does
+## Claude publishes less on its own
 
-1. Marks every `mcp__claude-artifacts__*` tool deferred, so its schema loads through ToolSearch only when Claude needs it. Measured: 27.2k to 21.1k.
-2. Replaces the `## claude-artifacts` server instructions (about 2.9k characters) with a 6-line version that says to publish only when the user asks for an artifact or for a page to view or share. Instructions from other MCP servers are left alone.
+The stock instructions tell Claude to publish an artifact without being asked, "even when the request is phrased as a question". With this mod, Claude publishes when you ask for an artifact or a page to view or share. Otherwise it answers in the chat or writes a file.
 
-`/context` still reports 1.3k for the instructions, because it measures the server's raw text. Logging the attachment shows the model receives the short text. Estimated real total: about 20.4k, about 1k over artifacts off.
+In my tests, "build me a dashboard of these sales that I can share with my team" still published. "Can you write up a plan for my team to review?" wrote a file instead of publishing.
 
-## The trim changes publish behaviour
-
-Tested in interactive sessions with both parts on, and with the defer alone:
-
-| Prompt | Defer only | Defer and trim |
-| --- | --- | --- |
-| "Build me a dashboard of these monthly sales that I can share with my team: Jan 120, Feb 150, Mar 90." | Found the tools through ToolSearch, published | Found the tools through ToolSearch, published |
-| "Can you write up a short plan for moving our cron jobs to systemd timers? My team will review it." | Tried to publish | Wrote a file, never touched artifacts |
-
-With the trim on, Claude publishes when you ask for an artifact or a shareable page, and otherwise answers in the chat or writes files. If you want the stock behaviour of publishing on its own, turn the trim off.
+To keep the stock behaviour, turn off the `trimInstructions` option on the install screen or later in `/config`. The tools stay behind ToolSearch either way.
 
 ## Install
 
@@ -41,27 +31,12 @@ Answer `y` to add the marketplace, then pick a scope. From a shell:
 claude plugin install defer-artifacts --marketplace AtelyPham/claude-code-defer-artifacts
 ```
 
-Artifacts must be on: `enableArtifact` not set to false in `~/.claude/settings.json`.
-
-## Options
-
-`trimInstructions` (default on): replace the server instructions with the short version. Set it on the install screen, or turn it off later in `/config`.
-
-The tools stay deferred either way.
-
-## Testing
-
-```
-claude plugin validate plugins/defer-artifacts
-claude plugin test plugins/defer-artifacts
-```
-
-Denying publish_version, publish_files and edit_version does not stop Claude from publishing in a manual test: it uses the type-based tools instead (create_from_type and the file and database write tools). To test without creating artifacts, deny every `mcp__claude-artifacts__*` tool except guide, list and read.
+Artifacts must be on: `enableArtifact` must not be `false` in `~/.claude/settings.json`.
 
 ## Related
 
-- Upstream issues on the cost: anthropics/claude-code#91395, #102032, #102898, #83363.
-- [zhebil/claude-code-plugins defer-artifact](https://github.com/zhebil/claude-code-plugins/tree/main/plugins/defer-artifact), which targets the older built-in `Artifact` tool.
+- Upstream issues on this cost: [#91395](https://github.com/anthropics/claude-code/issues/91395), [#102032](https://github.com/anthropics/claude-code/issues/102032), [#102898](https://github.com/anthropics/claude-code/issues/102898), [#83363](https://github.com/anthropics/claude-code/issues/83363)
+- [defer-artifact](https://github.com/zhebil/claude-code-plugins/tree/main/plugins/defer-artifact), a similar plugin for the older built-in `Artifact` tool
 
 ## License
 
